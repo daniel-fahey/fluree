@@ -1,7 +1,7 @@
 use crate::cli::IcebergMapArgs;
 use crate::context;
 use crate::error::{CliError, CliResult};
-use comfy_table::{ContentArrangement, Table};
+use comfy_table::Table;
 use fluree_db_api::server_defaults::FlureeDir;
 
 // =============================================================================
@@ -80,7 +80,7 @@ pub async fn run_iceberg_list(
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    crate::output::set_dynamic_arrangement(&mut table);
     table.set_header(vec!["NAME", "BRANCH", "TYPE", "T"]);
 
     for gs in entries {
@@ -454,7 +454,7 @@ fn print_iceberg_list_remote(
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    crate::output::set_dynamic_arrangement(&mut table);
     table.set_header(vec!["NAME", "BRANCH", "TYPE", "T"]);
 
     for entry in filtered {

@@ -7,6 +7,20 @@ use fluree_db_binary_index::BinaryGraphView;
 use fluree_db_core::{FlakeValue, LedgerSnapshot};
 use fluree_db_query::binding::Binding;
 
+/// Set `ContentArrangement::Dynamic` on a table, falling back to no-tty mode
+/// when the detected terminal width is zero.
+///
+/// This happens in environments where stdout is a pseudo-terminal with no
+/// real dimensions (e.g. Nix build sandbox, some Docker containers).
+/// Without this guard, zero-width detection produces unusable 1-character
+/// columns.
+pub(crate) fn set_dynamic_arrangement(table: &mut Table) {
+    table.set_content_arrangement(ContentArrangement::Dynamic);
+    if table.width() == Some(0) {
+        table.force_no_tty();
+    }
+}
+
 /// Output format for query results.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OutputFormatKind {
@@ -110,7 +124,7 @@ pub fn format_sparql_table_from_result(
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    set_dynamic_arrangement(&mut table);
     table.set_header(&headers);
 
     let mut printed = 0usize;
@@ -393,7 +407,7 @@ fn fql_row_count(json: &serde_json::Value) -> usize {
 
 fn format_sparql_table(json: &serde_json::Value, limit: Option<usize>) -> CliResult<FormatOutput> {
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    set_dynamic_arrangement(&mut table);
 
     let vars = json
         .pointer("/head/vars")
@@ -475,7 +489,7 @@ fn format_jsonld_table(json: &serde_json::Value, limit: Option<usize>) -> CliRes
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    set_dynamic_arrangement(&mut table);
     table.set_header(&columns);
 
     let display_rows: &[serde_json::Value] = match limit {

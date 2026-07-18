@@ -261,7 +261,7 @@ impl<'a> HistoryRow<'a> {
 }
 
 fn format_history_table(json: &serde_json::Value) -> CliResult<String> {
-    use comfy_table::{ContentArrangement, Table};
+    use comfy_table::Table;
 
     let arr = match json.as_array() {
         Some(a) => a,
@@ -273,7 +273,7 @@ fn format_history_table(json: &serde_json::Value) -> CliResult<String> {
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    crate::output::set_dynamic_arrangement(&mut table);
 
     // Determine columns from first row: the predicate is projected only when
     // the query was not filtered to a single predicate.

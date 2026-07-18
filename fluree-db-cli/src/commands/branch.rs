@@ -2,7 +2,7 @@ use crate::cli::BranchAction;
 use crate::context::{self, LedgerMode};
 use crate::error::{CliError, CliResult};
 use crate::remote_client::RevertPayload;
-use comfy_table::{ContentArrangement, Table};
+use comfy_table::Table;
 use fluree_db_api::server_defaults::FlureeDir;
 use fluree_db_api::DropStatus;
 use fluree_db_core::ledger_id::split_ledger_id;
@@ -285,7 +285,7 @@ async fn run_list(
             }
 
             let mut table = Table::new();
-            table.set_content_arrangement(ContentArrangement::Dynamic);
+            crate::output::set_dynamic_arrangement(&mut table);
             table.set_header(vec!["BRANCH", "T", "SOURCE"]);
 
             for record in &records {
@@ -320,7 +320,7 @@ fn print_branch_list_json(result: &serde_json::Value) -> CliResult<()> {
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    crate::output::set_dynamic_arrangement(&mut table);
     table.set_header(vec!["BRANCH", "T", "SOURCE"]);
 
     for branch in branches {

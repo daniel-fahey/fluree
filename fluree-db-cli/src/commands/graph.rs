@@ -1,7 +1,7 @@
 use crate::cli::GraphAction;
 use crate::context::{self, LedgerMode};
 use crate::error::{CliError, CliResult};
-use comfy_table::{ContentArrangement, Table};
+use comfy_table::Table;
 use fluree_db_api::server_defaults::FlureeDir;
 use fluree_db_core::graph_registry::{
     config_graph_iri, txn_meta_graph_iri, CONFIG_GRAPH_ID, DEFAULT_GRAPH_ID, TXN_META_GRAPH_ID,
@@ -148,7 +148,7 @@ async fn run_list(
     }
 
     let mut table = Table::new();
-    table.set_content_arrangement(ContentArrangement::Dynamic);
+    crate::output::set_dynamic_arrangement(&mut table);
     table.set_header(vec!["IRI", "Kind", "g-id", "Flakes", "Size"]);
     for (entry, g_id) in entries {
         let iri = entry
